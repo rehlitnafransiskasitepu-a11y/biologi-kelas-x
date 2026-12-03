@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Kuis Interaktif Biologi SMA Kelas X - Peranan Virus dalam Kehidupan" />
+  <title>Tantangan Virologi - Kuis Peranan Virus (SMA Kelas X)</title>
+  <style>
+    /* =====================================================================
+       1. VARIABEL TEMA & PENGATURAN DASAR HALAMAN
+       ===================================================================== */
+    :root {
+      --utama: #0f766e;
+      --utama-gelap: #115e59;
+      --utama-terang: #ccfbf1;
+      --aksen: #6366f1;
+      --aksen-gelap: #4f46e5;
+      --latar: #f0fdfa;
+      --kartu: #ffffff;
+      --teks-utama: #0f172a;
+      --teks-sekunder: #475569;
+      --garis: #cbd5e1;
+      --benar: #16a34a;
+      --benar-latar: #dcfce7;
+      --salah: #dc2626;
+      --salah-latar: #fee2e2;
+      --peringatan: #d97706;
+      --peringatan-latar: #fef3c7;
+      --bayangan: 0 12px 30px -6px rgba(15, 118, 110, 0.14);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #ccfbf1 0%, #f0fdfa 45%, #e0e7ff 100%);
+      color: var(--teks-utama);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Kanvas efek konfeti saat skor bagus */
+    #kanvas-konfeti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .wadah-utama {
+      width: 100%;
+      max-width: 820px;
+      margin: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* =====================================================================
+       2. HEADER & KONTROL SUARA
+       ===================================================================== */
+    .bilah-atas {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .identitas-web {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ikon-virus-berputar {
+      width: 42px;
+      height: 42px;
+      animation: putarPelan 18s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes putarPelan {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .judul-aplikasi h1 {
+      font-size: 1.25rem;
+      color: var(--utama-gelap);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .judul-aplikasi p {
+      font-size: 0.85rem;
+      color: var(--teks-sekunder);
+      font-weight: 500;
+    }
+
+    .tombol-suara {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--kartu);
+      border: 2px solid var(--utama);
+      color: var(--utama-gelap);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .tombol-suara:hover {
+      background: var(--utama-terang);
+      transform: translateY(-1px);
+    }
+
+    .tombol-suara.mati {
+      border-color: #94a3b8;
+      color: #64748b;
+      background: #f8fafc;
+    }
+
+    /* =====================================================================
+       3. KARTU UTAMA & ANIMASI TRANSISI
+       ===================================================================== */
+    .kartu {
+      background: var(--kartu);
+      border-radius: var(--radius);
+      box-shadow: var(--bayangan);
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      animation: munculHalus 0.35s ease;
+    }
+
+    @keyframes munculHalus {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tersembunyi {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       4. HALAMAN AWAL (LOBI KUIS)
+       ===================================================================== */
+    .hero-lobi {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .lencana-mapel {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--utama), var(--aksen));
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-lobi h2 {
+      font-size: 1.65rem;
+      color: var(--teks-utama);
+      margin-bottom: 8px;
+    }
+
+    .hero-lobi p {
+      color: var(--teks-sekunder);
+      font-size: 0.96rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .grid-pengaturan {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .grup-input label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--teks-utama);
+    }
+
+    .grup-input input,
+    .grup-input select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--garis);
+      border-radius: 12px;
+      font-size: 0.98rem;
+      background: #f8fafc;
+      transition: all 0.2s;
+    }
+
+    .grup-input input:focus,
+    .grup-input select:focus {
+      outline: none;
+      border-color: var(--utama);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+    }
+
+    .kotak-fitur {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .item-fitur {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--teks-sekunder);
+      font-weight: 600;
+    }
+
+    .ikon-bulat {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--utama-terang);
+      color: var(--utama-gelap);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       5. TOMBOL AKSI
+       ===================================================================== */
+    .tombol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tombol:active {
+      transform: scale(0.98);
+    }
+
+    .tombol-utama {
+      background: linear-gradient(135deg, var(--utama), var(--utama-gelap));
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.25);
+    }
+
+    .tombol-utama:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .tombol-aksen {
+      background: linear-gradient(135deg, var(--aksen), var(--aksen-gelap));
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.25);
+    }
+
+    .tombol-aksen:hover {
+      filter: brightness(1.06);
+    }
+
+    .tombol-sekunder {
+      background: #e2e8f0;
+      color: var(--teks-utama);
+    }
+
+    .tombol-sekunder:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .tombol:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .tombol-penuh {
+      width: 100%;
+    }
+
+    /* =====================================================================
+       6. HALAMAN KUIS BERLANGSUNG
+       ===================================================================== */
+    .status-kuis {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .lencana-info {
+      background: #f1f5f9;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--teks-utama);
+    }
+
+    .lencana-kombo {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+      animation: loncatKecil 0.4s ease;
+    }
+
+    @keyframes loncatKecil {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .kotak-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--utama-terang);
+      color: var(--utama-gelap);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      font-variant-numeric: tabular-nums;
+      border: 2px solid transparent;
+    }
+
+    .kotak-timer.waspada {
+      background: var(--peringatan-latar);
+      color: var(--peringatan);
+      border-color: #f59e0b;
+    }
+
+    .kotak-timer.kritis {
+      background: var(--salah-latar);
+      color: var(--salah);
+      border-color: #ef4444;
+      animation: denyutKritis 0.85s infinite;
+    }
+
+    @keyframes denyutKritis {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .jalur-progres {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .isi-progres {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--utama), var(--aksen));
+      transition: width 0.35s ease;
+    }
+
+    /* Peta nomor soal */
+    .peta-nomor {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .tombol-nomor {
+      width: 35px;
+      height: 35px;
+      border-radius: 10px;
+      border: 2px solid var(--garis);
+      background: #ffffff;
+      color: var(--teks-sekunder);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tombol-nomor:hover {
+      border-color: var(--utama);
+    }
+
+    .tombol-nomor.aktif {
+      border-color: var(--aksen);
+      background: #eef2ff;
+      color: var(--aksen-gelap);
+      transform: scale(1.06);
+    }
+
+    .tombol-nomor.terjawab {
+      background: var(--utama);
+      border-color: var(--utama);
+      color: #ffffff;
+    }
+
+    .tag-kategori {
+      display: inline-block;
+      background: #e0e7ff;
+      color: var(--aksen-gelap);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .teks-pertanyaan {
+      font-size: 1.14rem;
+      font-weight: 700;
+      color: var(--teks-utama);
+      margin-bottom: 18px;
+    }
+
+    .daftar-opsi {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 22px;
+    }
+
+    .kartu-opsi {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 14px 16px;
+      border: 2px solid var(--garis);
+      border-radius: 14px;
+      background: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .kartu-opsi:hover {
+      border-color: var(--utama);
+      background: #f0fdfa;
+      transform: translateX(3px);
+    }
+
+    .kartu-opsi.dipilih {
+      border-color: var(--utama);
+      background: var(--utama-terang);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.12);
+    }
+
+    .huruf-opsi {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #f1f5f9;
+      color: var(--teks-utama);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s;
+    }
+
+    .kartu-opsi.dipilih .huruf-opsi {
+      background: var(--utama);
+      color: #ffffff;
+    }
+
+    .teks-opsi {
+      font-size: 0.98rem;
+      padding-top: 2px;
+      color: var(--teks-utama);
+    }
+
+    .navigasi-bawah {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* =====================================================================
+       7. HALAMAN HASIL & PEMBAHASAN
+       ===================================================================== */
+    .kartu-skor-utama {
+      background: linear-gradient(135deg, #0f766e 0%, #312e81 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 26px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nama-hasil {
+      font-size: 0.95rem;
+      opacity: 0.92;
+      margin-bottom: 6px;
+    }
+
+    .lingkaran-nilai {
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 5px solid #5eead4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 10px auto 12px;
+    }
+
+    .angka-nilai {
+      font-size: 2.5rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .label-nilai {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    .gelar-predikat {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .pesan-motivasi {
+      font-size: 0.92rem;
+      opacity: 0.92;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .wadah-lencana {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .lencana-prestasi {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .grid-statistik {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .kotak-stat {
+      background: #f8fafc;
+      border: 1px solid var(--garis);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .kotak-stat strong {
+      display: block;
+      font-size: 1.35rem;
+    }
+
+    .kotak-stat span {
+      font-size: 0.8rem;
+      color: var(--teks-sekunder);
+      font-weight: 600;
+    }
+
+    .judul-pembahasan {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--teks-utama);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kartu-pembahasan {
+      border: 1px solid var(--garis);
+      border-left: 6px solid var(--garis);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+
+    .kartu-pembahasan.status-benar {
+      border-left-color: var(--benar);
+      background: #f0fdf4;
+    }
+
+    .kartu-pembahasan.status-salah {
+      border-left-color: var(--salah);
+      background: #fef2f2;
+    }
+
+    .header-pembahasan {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge-status {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-status.benar {
+      background: var(--benar-latar);
+      color: var(--benar);
+    }
+
+    .badge-status.salah {
+      background: var(--salah-latar);
+      color: var(--salah);
+    }
+
+    .detail-jawaban {
+      font-size: 0.92rem;
+      margin: 8px 0;
+    }
+
+    .kotak-penjelasan {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: #1e293b;
+      margin-top: 8px;
+    }
+
+    .footer-kredit {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--teks-sekunder);
+      margin-top: 18px;
+    }
+
+    /* =====================================================================
+       8. RESPONSIF LAYAR PONSEL
+       ===================================================================== */
+    @media (max-width: 640px) {
+      .kartu {
+        padding: 20px 16px;
+      }
+
+      .grid-pengaturan {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-statistik {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero-lobi h2 {
+        font-size: 1.35rem;
+      }
+
+      .teks-pertanyaan {
+        font-size: 1.04rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Kanvas animasi konfeti -->
+  <canvas id="kanvas-konfeti"></canvas>
+
+  <div class="wadah-utama">
+    <!-- BILAH ATAS & TOMBOL SUARA -->
+    <header class="bilah-atas">
+      <div class="identitas-web">
+        <!-- Ilustrasi SVG Partikel Virus -->
+        <svg class="ikon-virus-berputar" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="32" cy="32" r="18" fill="#0f766e" />
+          <circle cx="27" cy="27" r="4" fill="#5eead4" />
+          <circle cx="37" cy="35" r="3" fill="#99f6e4" />
+          <circle cx="28" cy="38" r="2.5" fill="#5eead4" />
+          <line x1="32" y1="4" x2="32" y2="14" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="32" cy="4" r="3.5" fill="#6366f1"/>
+          <line x1="32" y1="50" x2="32" y2="60" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="32" cy="60" r="3.5" fill="#6366f1"/>
+          <line x1="4" y1="32" x2="14" y2="32" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="4" cy="32" r="3.5" fill="#6366f1"/>
+          <line x1="50" y1="32" x2="60" y2="32" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="60" cy="32" r="3.5" fill="#6366f1"/>
+          <line x1="12" y1="12" x2="19" y2="19" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="3.5" fill="#14b8a6"/>
+          <line x1="45" y1="45" x2="52" y2="52" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="52" cy="52" r="3.5" fill="#14b8a6"/>
+          <line x1="52" y1="12" x2="45" y2="19" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="52" cy="12" r="3.5" fill="#14b8a6"/>
+          <line x1="12" y1="52" x2="19" y2="45" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="12" cy="52" r="3.5" fill="#14b8a6"/>
+        </svg>
+        <div class="judul-aplikasi">
+          <h1>Tantangan Virologi</h1>
+          <p>Biologi SMA Kelas X &bull; Peranan Virus dalam Kehidupan</p>
+        </div>
+      </div>
+
+      <button type="button" id="tombol-suara" class="tombol-suara" title="Aktifkan atau matikan efek suara">
+        <span id="ikon-suara">🔊</span>
+        <span id="label-suara">Suara Aktif</span>
+      </button>
+    </header>
+
+    <!-- ===================================================================
+         TAMPILAN 1: HALAMAN AWAL (LOBI KUIS)
+         =================================================================== -->
+    <main id="layar-awal" class="kartu">
+      <div class="hero-lobi">
+        <span class="lencana-mapel">MATERI BIOLOGI KELAS X</span>
+        <h2>Uji Pemahaman Peranan Virus</h2>
+        <p>
+          Pelajari peranan virus yang menguntungkan di bidang bioteknologi serta penyakit yang ditimbulkannya pada manusia, hewan, dan tumbuhan melalui kuis interaktif berbatas waktu.
+        </p>
+      </div>
+
+      <div class="grid-pengaturan">
+        <div class="grup-input">
+          <label for="input-nama">Nama Siswa / Kelompok</label>
+          <input type="text" id="input-nama" placeholder="Contoh: Raka Pratama - X IPA 2" maxlength="45" />
+        </div>
+        <div class="grup-input">
+          <label for="pilih-jumlah">Pilih Mode Tantangan</label>
+          <select id="pilih-jumlah">
+            <option value="5">Mode Kilat (5 Soal &bull; 4 Menit)</option>
+            <option value="10" selected>Mode Standar (10 Soal &bull; 8 Menit)</option>
+            <option value="12">Mode Lengkap (12 Soal &bull; 10 Menit)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kotak-fitur">
+        <div class="item-fitur">
+          <div class="ikon-bulat">🔀</div>
+          <span>Soal &amp; opsi A–E diacak otomatis</span>
+        </div>
+        <div class="item-fitur">
+          <div class="ikon-bulat">⏱️</div>
+          <span>Timer mundur &amp; detak peringatan</span>
+        </div>
+        <div class="item-fitur">
+          <div class="ikon-bulat">🔥</div>
+          <span>Sistem kombo &amp; lencana prestasi</span>
+        </div>
+        <div class="item-fitur">
+          <div class="ikon-bulat">📖</div>
+          <span>Skor otomatis &amp; pembahasan</span>
+        </div>
+      </div>
+
+      <button type="button" id="tombol-mulai" class="tombol tombol-utama tombol-penuh">
+        🚀 Mulai Tantangan Kuis Sekarang
+      </button>
+    </main>
+
+    <!-- ===================================================================
+         TAMPILAN 2: ARENA KUIS BERLANGSUNG
+         =================================================================== -->
+    <section id="layar-kuis" class="kartu tersembunyi" aria-live="polite">
+      <div class="status-kuis">
+        <div class="lencana-info" id="indikator-nomor">Soal 1 dari 10</div>
+        <div class="lencana-kombo tersembunyi" id="indikator-kombo">🔥 2x Kombo!</div>
+        <div class="kotak-timer" id="wadah-timer">
+          <span>⏱️</span>
+          <span id="teks-timer">08:00</span>
+        </div>
+      </div>
+
+      <div class="jalur-progres">
+        <div class="isi-progres" id="bilah-progres"></div>
+      </div>
+
+      <!-- Peta Navigasi Nomor -->
+      <div class="peta-nomor" id="peta-nomor"></div>
+
+      <!-- Konten Soal -->
+      <div>
+        <span class="tag-kategori" id="kategori-soal">Kategori</span>
+        <h3 class="teks-pertanyaan" id="teks-pertanyaan">Memuat pertanyaan...</h3>
+        <div class="daftar-opsi" id="wadah-opsi"></div>
+      </div>
+
+      <!-- Tombol Navigasi -->
+      <div class="navigasi-bawah">
+        <button type="button" id="tombol-sebelumnya" class="tombol tombol-sekunder">
+          &larr; Sebelumnya
+        </button>
+        <button type="button" id="tombol-berikutnya" class="tombol tombol-utama">
+          Selanjutnya &rarr;
+        </button>
+        <button type="button" id="tombol-selesai" class="tombol tombol-aksen tersembunyi">
+          ✅ Kumpulkan Jawaban
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAMPILAN 3: HASIL SKOR & PEMBAHASAN LENGKAP
+         =================================================================== -->
+    <section id="layar-hasil" class="kartu tersembunyi">
+      <div class="kartu-skor-utama">
+        <div class="nama-hasil" id="hasil-nama-siswa">Peserta: Siswa SMA Kelas X</div>
+        <div class="lingkaran-nilai">
+          <span class="angka-nilai" id="hasil-nilai">0</span>
+          <span class="label-nilai">Nilai Akhir</span>
+        </div>
+        <div class="gelar-predikat" id="hasil-predikat">Ahli Virologi Muda</div>
+        <p class="pesan-motivasi" id="hasil-pesan">Keterangan hasil kuis.</p>
+        <div class="wadah-lencana" id="wadah-lencana"></div>
+      </div>
+
+      <div class="grid-statistik">
+        <div class="kotak-stat">
+          <strong id="stat-benar" style="color: var(--benar);">0</strong>
+          <span>Jawaban Benar</span>
+        </div>
+        <div class="kotak-stat">
+          <strong id="stat-salah" style="color: var(--salah);">0</strong>
+          <span>Jawaban Salah</span>
+        </div>
+        <div class="kotak-stat">
+          <strong id="stat-kombo" style="color: #ea580c;">0x</strong>
+          <span>Kombo Tertinggi</span>
+        </div>
+        <div class="kotak-stat">
+          <strong id="stat-waktu" style="color: var(--aksen-gelap);">00:00</strong>
+          <span>Waktu Pengerjaan</span>
+        </div>
+      </div>
+
+      <div class="judul-pembahasan">
+        <span>📝 Kunci Jawaban &amp; Pembahasan Singkat</span>
+      </div>
+
+      <div id="wadah-pembahasan"></div>
+
+      <button type="button" id="tombol-ulang" class="tombol tombol-utama tombol-penuh">
+        🔄 Main Lagi (Acak Soal &amp; Opsi Baru)
+      </button>
+    </section>
+
+    <footer class="footer-kredit">
+      Media Pembelajaran Interaktif Biologi SMA Kelas X &bull; Materi Peranan Virus
+    </footer>
+  </div>
+
+  <script>
+    /* =======================================================================
+       1. BANK SOAL BIOLOGI SMA KELAS X (MATERI: PERANAN VIRUS)
+       ======================================================================= */
+    const BANK_SOAL_VIRUS = [
+      {
+        kategori: "Peranan Menguntungkan • Bioteknologi",
+        pertanyaan: "Dalam bidang kedokteran, virus dapat dilemahkan atau dimatikan untuk pembuatan vaksin. Prinsip kerja vaksin di dalam tubuh manusia adalah...",
+        pilihan: [
+          "Merangsang sistem imun tubuh membentuk antibodi spesifik terhadap antigen virus",
+          "Membunuh secara langsung seluruh sel bakteri patogen di dalam aliran darah",
+          "Mengubah struktur DNA sel inang agar tidak dapat ditempeli partikel virus",
+          "Menghancurkan kapsid virus yang masuk dengan enzim pencernaan khusus",
+          "Menggantikan fungsi sel darah putih dalam memfagositosis mikroorganisme"
+        ],
+        kunci: 0,
+        pembahasan: "Vaksin berisi patogen yang dilemahkan/dimatikan atau bagian antigennya. Ketika disuntikkan, sistem imun mengenali antigen tersebut dan membentuk antibodi serta sel memori tanpa menyebabkan penyakit parah."
+      },
+      {
+        kategori: "Peranan Menguntungkan • Terapi Gen",
+        pertanyaan: "Beberapa jenis virus seperti Retrovirus yang telah dimodifikasi agar tidak berbahaya dimanfaatkan dalam teknik rekayasa genetika sebagai...",
+        pilihan: [
+          "Vektor pembawa gen normal ke dalam sel target pada proses terapi gen",
+          "Penghasil antibiotik alami untuk membasmi infeksi jamur pada kulit",
+          "Agen fermentasi untuk meningkatkan kadar protein pada produk susu",
+          "Pengurai limbah plastik sintetis di lingkungan perairan tercemar",
+          "Penghambat pertumbuhan akar gulma di lahan pertanian organik"
+        ],
+        kunci: 0,
+        pembahasan: "Kemampuan alami virus menyisipkan materi genetiknya ke dalam sel inang dimanfaatkan ilmuwan sebagai vektor (pembawa) gen terapeutik untuk memperbaiki kelainan genetik."
+      },
+      {
+        kategori: "Peranan Menguntungkan • Kesehatan",
+        pertanyaan: "Senyawa protein antivirus yang diproduksi oleh sel tubuh sebagai respons terhadap infeksi virus dan dapat direkayasa menggunakan bantuan virus untuk mencegah replikasi virus lain disebut...",
+        pilihan: [
+          "Interferon",
+          "Aglutinin",
+          "Histamin",
+          "Hemoglobin",
+          "Lisozim"
+        ],
+        kunci: 0,
+        pembahasan: "Interferon adalah protein alami yang dihasilkan sel inang saat terinfeksi virus untuk memperingatkan sel-sel di sekitarnya agar menghambat perbanyakan virus."
+      },
+      {
+        kategori: "Peranan Menguntungkan • Pertanian",
+        pertanyaan: "Penggunaan Baculovirus dalam bidang pertanian modern dinilai lebih ramah lingkungan dibandingkan pestisida kimia karena...",
+        pilihan: [
+          "Menyerang hama serangga spesifik tanpa merusak tanaman budidaya maupun organisme lain",
+          "Menyuburkan tanah dengan cara mengikat nitrogen bebas dari atmosfer secara langsung",
+          "Mempercepat proses fotosintesis daun pada tanaman padi dan palawija",
+          "Menghasilkan hormon auksin yang merangsang pematangan buah lebih cepat",
+          "Membunuh seluruh jenis serangga termasuk lebah penyerbuk di sekitar kebun"
+        ],
+        kunci: 0,
+        pembahasan: "Baculovirus digunakan sebagai biopestisida karena bersifat sangat spesifik terhadap serangga hama tertentu (seperti ulat) sehingga aman bagi manusia, tanaman, dan serangga menguntungkan."
+      },
+      {
+        kategori: "Peranan Menguntungkan • Antibakteri",
+        pertanyaan: "Bakteriofag kini kembali dikembangkan sebagai alternatif pengobatan infeksi bakteri yang kebal antibiotik (terapi fag) karena sifatnya yang...",
+        pilihan: [
+          "Melisiskan sel bakteri target secara spesifik melalui
